@@ -1,0 +1,20 @@
+# API
+fastapi>=0.115
+uvicorn>=0.30
+pydantic>=2.7
+pydantic-settings>=2.3
+email-validator>=2.1
+pyjwt>=2.8
+alembic>=1.13
+python-multipart>=0.0.32   # multipart/form-data parsing for the CSV import upload
+
+# Database
+sqlalchemy>=2.0.30
+
+# Machine learning (used from Phase 2 onward; interfaces exist in Phase 1)
+pandas>=2.2
+numpy>=1.26
+scikit-learn==1.9.1  # pinned: saved models must be loaded with the version that trained them
+joblib>=1.4
+
+# Test/dev tools live in requirements-dev.txt so they never ship in the production image.

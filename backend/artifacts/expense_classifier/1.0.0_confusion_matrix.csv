@@ -1,0 +1,12 @@
+,Bills,Education,Entertainment,Food,Healthcare,Investment,Other,Rent,Salary,Shopping,Transportation
+actual:Bills,13,0,0,1,0,0,0,0,0,0,0
+actual:Education,0,12,0,0,1,0,0,0,0,0,0
+actual:Entertainment,0,0,14,0,0,0,0,0,0,1,0
+actual:Food,1,0,0,13,2,0,0,0,0,1,0
+actual:Healthcare,0,2,0,0,12,0,0,0,0,1,0
+actual:Investment,0,0,0,1,0,9,1,0,0,2,0
+actual:Other,0,2,0,0,0,0,10,1,0,1,0
+actual:Rent,0,0,0,0,0,0,0,12,0,0,0
+actual:Salary,0,1,0,0,0,0,0,0,12,0,0
+actual:Shopping,0,0,0,0,0,0,1,0,0,14,0
+actual:Transportation,0,0,0,0,0,0,0,0,0,0,15

@@ -1,0 +1,6 @@
+# Development and test tools (not installed in production / the Docker image)
+-r requirements.txt
+
+pytest>=8.0
+httpx>=0.27
+pip-audit>=2.7

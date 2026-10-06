@@ -1,0 +1,4 @@
+Appium-Python-Client>=4.0
+pytest>=8
+openpyxl>=3.1
+requests>=2.31

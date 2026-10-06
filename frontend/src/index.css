@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+body {
+  @apply bg-slate-50 text-slate-950;
+}
+
+/* Floating cards on the auth screens */
+@keyframes float {
+  50% { transform: translateY(-10px); }
+}
+@keyframes grow {
+  0%, 100% { transform: scaleY(0.55); }
+  50% { transform: scaleY(1); }
+}
+.animate-float { animation: float 6s ease-in-out infinite; }
+.animate-grow { animation: grow 4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-float, .animate-grow { animation: none; }
+}
+
+/* Scrollbars in the app's dark blue (slate-950) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #020617 #f1f5f9;
+}
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #020617; border-radius: 9999px; border: 2px solid #f1f5f9; }
+::-webkit-scrollbar-thumb:hover { background: #1e293b; }
+
+/* Edge draws its own "show password" eye inside password fields; the app has its own toggle. */
+input::-ms-reveal, input::-ms-clear { display: none; }

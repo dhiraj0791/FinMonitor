@@ -1,0 +1,82 @@
+# Secrets: backend/.env holds SECRET_KEY (signs login tokens) and stays local.
+# frontend/.env only has public values (API URL, currency) and is committed.
+backend/.env
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# Data & models (large / possibly personal)
+*.db
+*.db-wal
+*.db-shm
+data/raw/*
+!data/raw/expense_descriptions_v*.csv
+!data/raw/synthetic_transactions_v*.csv
+data/processed/*
+# backend/artifacts (the trained production models) IS committed: it is the only copy of the models.
+!**/.gitkeep
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Uploaded profile photos (personal)
+backend/uploads/
+
+# Per-user trained prediction models (generated from each user's own data)
+backend/artifacts/budget_predictor/
+
+# Caches, build output, logs, coverage
+*.tsbuildinfo
+*.log
+*.pid
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+coverage/
+.expo/
+web-build/
+
+# Temporary / backup files
+*.tmp
+*.bak
+*.swp
+*.orig
+
+# Database backups / leftovers (they contain ALL financial data)
+*.before-restore
+*.db-journal
+*.sqlite
+*.sqlite3
+backups/
+
+# Local env overrides and other virtualenv names
+.env.local
+.env.*.local
+venv/
+env/
+
+# Android build output
+*.apk
+*.aab
+
+
+# End-to-end test output (Excel reports + failure screenshots, which can show financial data)
+e2e/**/reports/
+
+# k6 raw summary (the parsed report goes to e2e/load_testing/reports/)
+e2e/load_testing/k6/summary.json
+
+# Personal budget / transaction CSV files kept for importing (financial data)
+data/*.csv

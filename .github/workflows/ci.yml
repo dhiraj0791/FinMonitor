@@ -1,0 +1,186 @@
+# FinMonitor CI: backend tests, web E2E (Selenium), mobile E2E (Appium on an Android emulator), load tests
+# (Python + k6), security review. Every job uploads its Excel/HTML reports as an artifact and writes a summary to
+# the run page; on main the reports are also published to GitHub Pages (Settings > Pages > Source: GitHub Actions).
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  PYTHON_VERSION: "3.14"
+  NODE_VERSION: "22"
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PYTHON_VERSION }}", cache: pip, cache-dependency-path: backend/requirements*.txt }
+      - name: Backend virtualenv
+        run: |
+          python -m venv backend/.venv
+          backend/.venv/bin/pip install -q -r backend/requirements.txt -r backend/requirements-dev.txt
+      - name: Unit and API tests
+        working-directory: backend
+        run: .venv/bin/python -m pytest -q -p no:warnings
+
+  web-e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PYTHON_VERSION }}", cache: pip, cache-dependency-path: backend/requirements*.txt }
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - name: Install
+        run: |
+          python -m venv backend/.venv
+          backend/.venv/bin/pip install -q -r backend/requirements.txt
+          pip install -q -r e2e/web_selenium/requirements.txt
+          npm ci --prefix frontend
+      - name: Selenium end-to-end tests (headless Chrome)
+        working-directory: e2e/web_selenium
+        run: python -m pytest
+      - name: Summary
+        if: always()
+        run: cat e2e/web_selenium/reports/web_summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: web-e2e-report, path: e2e/web_selenium/reports/, if-no-files-found: warn }
+
+  mobile-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PYTHON_VERSION }}", cache: pip, cache-dependency-path: backend/requirements*.txt }
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}", cache: npm, cache-dependency-path: mobile/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - name: Install
+        run: |
+          python -m venv backend/.venv
+          backend/.venv/bin/pip install -q -r backend/requirements.txt
+          pip install -q -r e2e/mobile_appium/requirements.txt
+          npm ci --prefix mobile
+      - name: Build the release APK (JS bundled in, pointed at the test backend)
+        working-directory: mobile
+        env:
+          EXPO_PUBLIC_API_URL: http://10.0.2.2:8771
+          EXPO_PUBLIC_CURRENCY: INR
+          EXPO_PUBLIC_E2E_ALLOW_HTTP: "1"     # test build only: lets the release bundle use the http test server
+        run: |
+          npx expo prebuild --platform android --no-install
+          # The test backend is plain http on the host; allow cleartext for this CI build only.
+          sed -i 's/<application /<application android:usesCleartextTraffic="true" /' android/app/src/main/AndroidManifest.xml
+          cd android && ./gradlew assembleRelease --no-daemon -q
+          echo "APP_PATH=$PWD/app/build/outputs/apk/release/app-release.apk" >> "$GITHUB_ENV"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Appium tests on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: bash e2e/mobile_appium/ci_run.sh
+      - name: Summary
+        if: always()
+        run: cat e2e/mobile_appium/reports/mobile_summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: mobile-e2e-report, path: e2e/mobile_appium/reports/, if-no-files-found: warn }
+
+  load-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PYTHON_VERSION }}", cache: pip, cache-dependency-path: backend/requirements*.txt }
+      - uses: grafana/setup-k6-action@v1
+      - name: Install
+        run: |
+          python -m venv backend/.venv
+          backend/.venv/bin/pip install -q -r backend/requirements.txt
+          pip install -q aiohttp openpyxl requests
+      - name: Python load test (100 users, 1 minute)
+        working-directory: e2e/load_testing
+        run: python load_test.py
+      - name: k6 load test (100 VUs, 1 minute)
+        if: always()
+        working-directory: e2e/load_testing
+        run: python k6/run_k6.py
+      - name: Summary
+        if: always()
+        run: cat e2e/load_testing/reports/load_summary.md e2e/load_testing/reports/k6_summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: load-test-report, path: e2e/load_testing/reports/, if-no-files-found: warn }
+
+  security:
+    runs-on: ubuntu-latest
+    env:
+      EMAIL_VERIFICATION_REQUIRED: "true"
+      SMTP_HOST: smtp.example.com          # only so the settings validate; nothing is sent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ env.PYTHON_VERSION }}", cache: pip, cache-dependency-path: backend/requirements*.txt }
+      - uses: actions/setup-node@v4
+        with: { node-version: "${{ env.NODE_VERSION }}" }
+      - name: Install
+        run: |
+          python -m venv backend/.venv
+          backend/.venv/bin/pip install -q -r backend/requirements.txt
+          pip install -q pip-audit openpyxl requests
+          echo "SECRET_KEY=$(python -c 'import secrets; print(secrets.token_urlsafe(48))')" >> "$GITHUB_ENV"
+      - name: Security review (fails on any Critical finding)
+        working-directory: e2e/security
+        run: python security_review.py --fail-on critical
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: security-report, path: e2e/security/reports/, if-no-files-found: warn }
+
+  publish-reports:
+    if: always() && github.event_name == 'push'
+    needs: [web-e2e, mobile-e2e, load-test, security]
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: site/reports/latest }
+      - name: Index page
+        run: |
+          cd site
+          {
+            echo "<!doctype html><meta charset=utf-8><title>FinMonitor test reports</title>"
+            echo "<style>body{font-family:Segoe UI,Arial,sans-serif;max-width:800px;margin:40px auto;padding:0 16px;color:#0f172a}h1{color:#020617}li{margin:6px 0}</style>"
+            echo "<h1>FinMonitor test reports</h1><p>Build ${{ github.run_number }} of ${{ github.sha }}</p><ul>"
+            find reports/latest -type f \( -name '*.html' -o -name '*.xlsx' -o -name '*.md' \) | sort | while read -r f; do echo "<li><a href=\"$f\">$f</a></li>"; done
+            echo "</ul>"
+          } > index.html
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - id: deploy
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,312 @@
+{
+  "model_name": "expense_classifier",
+  "model_version": "1.0.0",
+  "training_timestamp": "2026-10-01T07:21:41+00:00",
+  "training_dataset": {
+    "path": "data/raw/expense_descriptions_v1.csv",
+    "sha256": "2dae83f12bdbc43b2c4fe307ff9d743e84d0c29f0078b84c728eca4945a0829b"
+  },
+  "dataset_report": {
+    "total_rows": 778,
+    "valid_rows": 776,
+    "removed_rows": 2,
+    "missing_descriptions": 0,
+    "missing_categories": 0,
+    "too_short_descriptions": 0,
+    "duplicate_rows": 2,
+    "conflicting_label_rows": 0,
+    "class_distribution": {
+      "Bills": 70,
+      "Education": 65,
+      "Entertainment": 74,
+      "Food": 83,
+      "Healthcare": 73,
+      "Investment": 65,
+      "Other": 72,
+      "Rent": 63,
+      "Salary": 63,
+      "Shopping": 74,
+      "Transportation": 74
+    }
+  },
+  "split": {
+    "method": "stratified",
+    "test_fraction": 0.2,
+    "seed": 42,
+    "train_rows": 620,
+    "test_rows": 156
+  },
+  "categories": [
+    "Bills",
+    "Education",
+    "Entertainment",
+    "Food",
+    "Healthcare",
+    "Investment",
+    "Other",
+    "Rent",
+    "Salary",
+    "Shopping",
+    "Transportation"
+  ],
+  "hyperparameters": {
+    "word_ngram_range": [
+      1,
+      2
+    ],
+    "char_ngram_range": [
+      3,
+      5
+    ],
+    "use_char_ngrams": true,
+    "min_df": 1,
+    "max_df": 1.0,
+    "sublinear_tf": true,
+    "max_features": null,
+    "C": 10.0,
+    "solver": "lbfgs",
+    "max_iter": 2000,
+    "class_weight": null,
+    "random_state": 42
+  },
+  "metrics": {
+    "accuracy": 0.8717948717948718,
+    "test_rows": 156,
+    "precision_macro": 0.8870482458717752,
+    "recall_macro": 0.8738810209398444,
+    "f1_macro": 0.874000114305757,
+    "precision_weighted": 0.8855986773407588,
+    "recall_weighted": 0.8717948717948718,
+    "f1_weighted": 0.8724413655531031,
+    "per_class": {
+      "Bills": {
+        "precision": 0.9285714285714286,
+        "recall": 0.9285714285714286,
+        "f1": 0.9285714285714286,
+        "support": 14
+      },
+      "Education": {
+        "precision": 0.7058823529411765,
+        "recall": 0.9230769230769231,
+        "f1": 0.8,
+        "support": 13
+      },
+      "Entertainment": {
+        "precision": 1.0,
+        "recall": 0.9333333333333333,
+        "f1": 0.9655172413793104,
+        "support": 15
+      },
+      "Food": {
+        "precision": 0.8666666666666667,
+        "recall": 0.7647058823529411,
+        "f1": 0.8125,
+        "support": 17
+      },
+      "Healthcare": {
+        "precision": 0.8,
+        "recall": 0.8,
+        "f1": 0.8,
+        "support": 15
+      },
+      "Investment": {
+        "precision": 1.0,
+        "recall": 0.6923076923076923,
+        "f1": 0.8181818181818182,
+        "support": 13
+      },
+      "Other": {
+        "precision": 0.8333333333333334,
+        "recall": 0.7142857142857143,
+        "f1": 0.7692307692307693,
+        "support": 14
+      },
+      "Rent": {
+        "precision": 0.9230769230769231,
+        "recall": 1.0,
+        "f1": 0.96,
+        "support": 12
+      },
+      "Salary": {
+        "precision": 1.0,
+        "recall": 0.9230769230769231,
+        "f1": 0.96,
+        "support": 13
+      },
+      "Shopping": {
+        "precision": 0.7,
+        "recall": 0.9333333333333333,
+        "f1": 0.8,
+        "support": 15
+      },
+      "Transportation": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 15
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "Bills",
+        "Education",
+        "Entertainment",
+        "Food",
+        "Healthcare",
+        "Investment",
+        "Other",
+        "Rent",
+        "Salary",
+        "Shopping",
+        "Transportation"
+      ],
+      "matrix": [
+        [
+          13,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          12,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          14,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          0,
+          0,
+          13,
+          2,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          0,
+          12,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0,
+          9,
+          1,
+          0,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          10,
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          12,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          12,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          14,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          15
+        ]
+      ]
+    }
+  },
+  "warnings": [],
+  "sklearn_version": "1.9.1"
+}
